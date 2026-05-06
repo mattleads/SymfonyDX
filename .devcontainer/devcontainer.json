@@ -1,0 +1,50 @@
+{
+    "name": "Symfony 7.4 Rootless Dev",
+    "build": {
+        "dockerfile": "../Dockerfile",
+        "context": ".."
+    },
+
+    "features": {
+        "ghcr.io/devcontainers/features/git:1": {}
+    },
+
+    "workspaceFolder": "/app",
+    "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind",
+
+    "mounts": [
+        "source=${localWorkspaceFolder}/xdebug.ini,target=/usr/local/etc/php/conf.d/zz-xdebug.ini,type=bind,consistency=cached"
+    ],
+
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "php.validate.executablePath": "/usr/local/bin/php",
+                "php.suggest.basic": false
+            },
+            "extensions": [
+                "xdebug.php-debug",
+                "bmewburn.vscode-intelephense-client",
+                "symfony.vscode-symfony-tools"
+            ]
+        },
+        "jetbrains": {
+            "backend": "PhpStorm",
+            "plugins": [
+                "com.intellij.plugins.html.twig",
+                "fr.adrienbrault.idea.symfony2plugin"
+            ]
+        }
+    },
+
+    "forwardPorts": [8000],
+
+    "remoteUser": "symfony",
+
+    "runArgs": [
+        "--userns=keep-id"
+    ],
+
+    "postCreateCommand": "composer install --no-interaction",
+    "postStartCommand": "nohup frankenphp run --config /etc/caddy/Caddyfile > var/log/frankenphp.log 2>&1 &"
+}
